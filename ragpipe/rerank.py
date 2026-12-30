@@ -24,3 +24,14 @@ def rerank(question, found, texts, keep=.5):
     top = max((s for _, s in found), default=1) or 1
     scored = [(i, (1 - keep) * nearness(question, texts[i]) + keep * s / top) for i, s in found]
     return sorted(scored, key=lambda x: (-x[1], x[0]))
+
+
+def variety(found, texts, k=5, balance=.7):
+    """Maximal marginal relevance: take the next best text that does not repeat what we already have."""
+    sets = {i: set(words(texts[i])) for i, _ in found}
+    same = lambda a, b: len(sets[a] & sets[b]) / max(1, len(sets[a] | sets[b]))
+    left, out = dict(found), []
+    while left and len(out) < k:
+        i = max(left, key=lambda i: (balance * left[i] - (1 - balance) * max((same(i, j) for j, _ in out), default=0), -i))
+        out.append((i, left.pop(i)))
+    return out
