@@ -62,3 +62,24 @@ class Letters:
                         h = zlib.crc32(w[j:j + n].encode())
                         m[i, h % self.dims] += 1 if h >> 31 else -1
         return unit(m)
+
+
+class Ollama:
+    """A real embedding model on your own computer: ollama pull nomic-embed-text"""
+
+    def __init__(self, model="nomic-embed-text", url="http://localhost:11434", batch=32, send=None):
+        self.model, self.url, self.batch, self.send = model, url, batch, send or self.post
+
+    def post(self, body):
+        q = urllib.request.Request(self.url + "/api/embed", json.dumps(body).encode(), {"Content-Type": "application/json"})
+        with urllib.request.urlopen(q, timeout=120) as r:
+            return json.load(r)
+
+    def fit(self, texts):
+        return self
+
+    def __call__(self, texts):
+        out = []
+        for i in range(0, len(texts), self.batch):
+            out += self.send({"model": self.model, "input": list(texts[i:i + self.batch])})["embeddings"]
+        return unit(np.array(out, dtype=float))

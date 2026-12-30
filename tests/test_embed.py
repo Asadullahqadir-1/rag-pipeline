@@ -24,3 +24,14 @@ def test_spelling_mistakes():
     from ragpipe.embed import Letters
     a, b, c = Letters()(["registration", "registraton", "library"])
     assert a @ b > .6 and a @ c < .3
+
+
+def test_ollama_is_asked_in_groups():
+    from ragpipe.embed import Ollama
+    asked = []
+
+    def send(body):
+        asked.append(len(body["input"]))
+        return {"embeddings": [[3, 4]] * len(body["input"])}
+    got = Ollama(batch=2, send=send)(["a", "b", "c"])
+    assert asked == [2, 1] and np.allclose(got[0], [.6, .8])
