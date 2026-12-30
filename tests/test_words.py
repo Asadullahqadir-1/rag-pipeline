@@ -13,3 +13,15 @@ def test_numbers_are_not_cut():
 
 def test_urdu():
     assert cut("یہ کتاب ہے۔ وہ کہاں ہے؟") == ["یہ کتاب ہے۔", "وہ کہاں ہے؟"]
+
+
+def test_word_forms_meet():
+    from ragpipe.words import words
+    assert words("The payments") == words("a payment")
+    assert words("running") == words("runs") == ["run"]
+    assert words("Café") == words("cafe")
+
+
+def test_common_words_are_left_out():
+    from ragpipe.words import words
+    assert words("what is the fee") == ["fee"] and len(words("what is the fee", stop=False)) == 4
