@@ -41,3 +41,24 @@ class LSA:
 
     def __call__(self, texts):
         return unit(self.table(texts) @ self.basis)
+
+
+class Letters:
+    """Every group of three to five letters gets a place in the vector. 'recieve' and 'receive' stay close."""
+
+    def __init__(self, dims=1024):
+        self.dims = dims
+
+    def fit(self, texts):
+        return self
+
+    def __call__(self, texts):
+        m = np.zeros((len(texts), self.dims))
+        for i, t in enumerate(texts):
+            for w in words(t):
+                w = f"<{w}>"
+                for n in (3, 4, 5):
+                    for j in range(len(w) - n + 1):
+                        h = zlib.crc32(w[j:j + n].encode())
+                        m[i, h % self.dims] += 1 if h >> 31 else -1
+        return unit(m)

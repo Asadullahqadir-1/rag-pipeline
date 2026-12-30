@@ -18,3 +18,9 @@ def test_vectors_have_length_one():
 
 def test_unknown_words_give_zero_not_an_error():
     assert not LSA(2).fit(TEXTS)(["zebra"]).any()
+
+
+def test_spelling_mistakes():
+    from ragpipe.embed import Letters
+    a, b, c = Letters()(["registration", "registraton", "library"])
+    assert a @ b > .6 and a @ c < .3
