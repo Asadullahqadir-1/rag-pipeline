@@ -50,3 +50,28 @@ class LocalModel:
 
     def __call__(self, prompt):
         return "".join(self.stream(prompt)).strip()
+
+
+def check(text, chunks):
+    """Problems of an answer: wrong source numbers, sentences without a source, numbers that no source has."""
+    out = []
+    if text.strip() == UNKNOWN:
+        return out
+    parts = [p.strip() for p in re.findall(r"[^\[\]]+(?:\[\d+\]\s*)*", text) if words(p)]
+    for p in parts:
+        marks, plain = [int(n) for n in re.findall(r"\[(\d+)\]", p)], re.sub(r"\[\d+\]", "", p).strip()
+        wrong = [n for n in marks if not 1 <= n <= len(chunks)]
+        if wrong:
+            out.append(f"source {wrong[0]} does not exist: {plain}")
+            continue
+        if not marks:
+            out.append(f"no source: {plain}")
+            continue
+        read = " ".join(f"{chunks[n - 1].heading} {chunks[n - 1].text}" for n in marks)
+        for num in re.findall(r"\d[\d,.]*\d|\d", plain):
+            if num.replace(",", "") not in read.replace(",", ""):
+                out.append(f"the number {num} is not in source {marks[0]}")
+        own, have = set(words(plain)), set(words(read))
+        if own and len(own & have) / len(own) < .5:
+            out.append(f"source {marks[0]} does not say this: {plain}")
+    return out

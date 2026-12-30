@@ -21,3 +21,12 @@ def test_local_model_is_read_line_by_line():
         asked.append(q)
         return io.BytesIO(b'{"response": "It is "}\n\n{"response": "nine. [1]", "done": true}\n')
     assert LocalModel(opener=opener)("hi") == "It is nine. [1]" and b'"temperature": 0' in asked[0].data
+
+
+def test_checks():
+    from ragpipe.answer import check
+    assert check("The library opens at nine. [1]", CHUNKS) == [] == check(UNKNOWN, CHUNKS)
+    assert "does not exist" in check("It opens at nine. [7]", CHUNKS)[0]
+    assert "no source" in check("The library opens at nine.", CHUNKS)[0]
+    assert "number 250" in check("The library opens at nine for 250 people. [1]", CHUNKS)[0]
+    assert "does not say" in check("Dinosaurs lived long before humans. [1]", CHUNKS)[0]
