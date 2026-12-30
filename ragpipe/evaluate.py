@@ -28,3 +28,24 @@ def compare(index, questions):
         p = places(index, questions, how)
         rows.append({"how": how, "recall@1": recall(p, 1), "recall@3": recall(p, 3), "mrr": mrr(p)})
     return rows
+
+
+def answers(pipe, questions):
+    """right: the answer is in the text. silent: it said 'I do not know' although it could know. invented: it answered a question that has no answer."""
+    out = {"right": 0, "wrong": 0, "silent": 0, "invented": 0, "honest": 0, "misses": []}
+    for q in questions:
+        pipe.history.clear()
+        a = pipe.ask(q["q"])
+        kind = ("invented" if a.known else "honest") if not q["answer"] else "silent" if not a.known else "right" if q["answer"].lower() in a.text.lower() else "wrong"
+        out[kind] += 1
+        if kind in ("wrong", "silent", "invented"):
+            out["misses"].append((kind, q["q"], a.text))
+    return out
+
+
+def report(folder, file, model=None, embed=None):
+    from .pipeline import Pipeline
+    questions = json.loads(Path(file).read_text(encoding="utf-8"))
+    pipe = Pipeline(model, embed)
+    pipe.add_folder(folder)
+    return compare(pipe.library.index, questions), answers(pipe, questions)
