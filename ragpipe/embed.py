@@ -1,0 +1,43 @@
+"""Text to vectors. Two free ways: one learned from your own files, one from a local model."""
+import json
+import math
+import urllib.request
+import zlib
+from collections import Counter
+
+import numpy as np
+
+from .words import words
+
+
+def unit(m):
+    return m / np.maximum(np.linalg.norm(m, axis=-1, keepdims=True), 1e-9)
+
+
+class LSA:
+    """Learns from the files which words belong together (a truncated SVD of the word table)."""
+
+    def __init__(self, dims=128):
+        self.dims = dims
+
+    def fit(self, texts):
+        counts = [Counter(words(t)) for t in texts]
+        seen = Counter(w for c in counts for w in c)
+        self.words = {w: i for i, w in enumerate(sorted(seen))}
+        self.idf = np.array([math.log((1 + len(texts)) / (1 + seen[w])) + 1 for w in self.words])
+        table = self.table(texts)
+        _, s, v = np.linalg.svd(table, full_matrices=False)
+        keep = min(self.dims, int((s > 1e-6).sum()))
+        self.basis = v[:keep].T
+        return self
+
+    def table(self, texts):
+        m = np.zeros((len(texts), len(self.words)))
+        for i, t in enumerate(texts):
+            for w, n in Counter(words(t)).items():
+                if w in self.words:
+                    m[i, self.words[w]] = (1 + math.log(n))
+        return unit(m * self.idf)
+
+    def __call__(self, texts):
+        return unit(self.table(texts) @ self.basis)
