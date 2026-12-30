@@ -1,0 +1,19 @@
+[
+  {"q": "What is the last day to apply?", "source": "admission.md", "answer": "15 July"},
+  {"q": "When is the entry test?", "source": "admission.md", "answer": "27 July"},
+  {"q": "How much is the tuition fee?", "source": "admission.md", "answer": "85,000"},
+  {"q": "What marks do I need for a scholarship?", "source": "admission.md", "answer": "85 percent"},
+  {"q": "What time does the library close?", "source": "library.md", "answer": "9 at night"},
+  {"q": "Is the library open on Sunday?", "source": "library.md", "answer": "closed"},
+  {"q": "How many books can a teacher borrow?", "source": "library.md", "answer": "ten books"},
+  {"q": "What is the penalty for a late book?", "source": "library.md", "answer": "10 rupees"},
+  {"q": "What happens when I lose a book?", "source": "library.md", "answer": "replaced"},
+  {"q": "How many people share a room?", "source": "hostel.md", "answer": "three students"},
+  {"q": "What does the hostel rent cost?", "source": "hostel.md", "answer": "9,000"},
+  {"q": "Can I cook in my room?", "source": "hostel.md", "answer": "not allowed"},
+  {"q": "When is breakfast?", "source": "hostel.md", "answer": "7 to 9"},
+  {"q": "What is the email of the warden?", "source": "staff.csv", "answer": "hostel@example.edu"},
+  {"q": "Which room is the librarian in?", "source": "staff.csv", "answer": "L-1"},
+  {"q": "Who won the cricket match yesterday?", "source": null, "answer": null},
+  {"q": "What is the capital of Japan?", "source": null, "answer": null}
+]
