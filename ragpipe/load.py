@@ -98,3 +98,22 @@ def flat(value, path=""):
 @reader(".json")
 def read_json(raw):
     return "\n".join(flat(json.loads(decode(raw))))
+
+
+def load_folder(folder, skip=(".git", "node_modules", "__pycache__")):
+    """All readable files below a folder, and a list of (name, reason) for the others."""
+    folder, docs, bad = Path(folder), [], []
+    for path in sorted(folder.rglob("*")):
+        if not path.is_file() or any(p in skip for p in path.parts) or path.suffix.lower() not in READERS:
+            continue
+        name = path.relative_to(folder).as_posix()
+        try:
+            doc = load(path)
+        except (ValueError, OSError) as e:
+            bad.append((name, str(e)))
+            continue
+        if doc.text.strip():
+            docs.append(Document(name, doc.text))
+        else:
+            bad.append((name, "empty"))
+    return docs, bad

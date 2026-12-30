@@ -32,3 +32,13 @@ def test_table(tmp_path):
 def test_json(tmp_path):
     (tmp_path / "a.json").write_text('{"shop": {"name": "Ali", "open": [9, 17], "x": null}}')
     assert load(tmp_path / "a.json").text == "shop.name: Ali\nshop.open[0]: 9\nshop.open[1]: 17"
+
+
+def test_folder(tmp_path):
+    from ragpipe.load import load_folder
+    (tmp_path / "sub").mkdir()
+    (tmp_path / "sub" / "b.md").write_text("# B")
+    (tmp_path / "a.json").write_text("{broken")
+    (tmp_path / "c.txt").write_text("  ")
+    docs, bad = load_folder(tmp_path)
+    assert [d.name for d in docs] == ["sub/b.md"] and [n for n, _ in bad] == ["a.json", "c.txt"]
