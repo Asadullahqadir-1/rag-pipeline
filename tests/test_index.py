@@ -45,3 +45,8 @@ def test_only_changes_are_read():
     assert lib.update(DOCS) == {"changed": [], "gone": [], "same": 2} and lib.index is before
     assert lib.update([Document("sports.md", "The gym is closed.")]) == {"changed": ["sports.md"], "gone": ["library.md"], "same": 0}
     assert lib.index.search("library") == []
+
+
+def test_other_words_help():
+    docs = [Document("a.md", "The annual charge is 900."), Document("b.md", "Our office is on the second floor."), Document("c.md", "The price of tea went up.")]
+    assert "a.md" in [c.source for c, _ in Index.of(docs).search("What is the annual cost?", 2)]

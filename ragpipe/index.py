@@ -7,6 +7,7 @@ from .bm25 import BM25
 from .chunk import by_heading
 from .embed import LSA, Letters
 from .fuse import fuse
+from .question import variants
 from .rerank import rerank, variety
 from .types import Chunk
 from .vectors import Vectors
@@ -31,7 +32,9 @@ class Index:
         if how in ways:
             found = ways[how].search(question, k)
         else:
-            found = fuse([w.search(question, wide) for w in ways.values()], [1, 1, .5])[:wide]
+            asked = variants(question)
+            lists = [w.search(q, wide) for q in asked for w in ways.values()]
+            found = fuse(lists, [x / (1 if q == question else 2 * len(asked)) for q in asked for x in (1, 1, .5)])[:wide]
             found = variety(rerank(question, found, self.texts), self.texts, k, .85)
         return [(self.chunks[i], s) for i, s in found]
 
