@@ -82,3 +82,19 @@ def read_csv(raw):
         how = csv.excel
     rows = list(csv.DictReader(io.StringIO(text), dialect=how))
     return "\n".join("; ".join(f"{k}: {v}" for k, v in row.items() if k and v) for row in rows)
+
+
+def flat(value, path=""):
+    if isinstance(value, dict):
+        for k, v in value.items():
+            yield from flat(v, f"{path}.{k}" if path else str(k))
+    elif isinstance(value, list):
+        for i, v in enumerate(value):
+            yield from flat(v, f"{path}[{i}]")
+    elif value is not None:
+        yield f"{path}: {value}"
+
+
+@reader(".json")
+def read_json(raw):
+    return "\n".join(flat(json.loads(decode(raw))))

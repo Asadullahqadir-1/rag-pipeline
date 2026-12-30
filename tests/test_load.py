@@ -27,3 +27,8 @@ def test_web_page(tmp_path):
 def test_table(tmp_path):
     (tmp_path / "a.csv").write_text("city;people\nLahore;13000000\nGilgit;\n")
     assert load(tmp_path / "a.csv").text == "city: Lahore; people: 13000000\ncity: Gilgit"
+
+
+def test_json(tmp_path):
+    (tmp_path / "a.json").write_text('{"shop": {"name": "Ali", "open": [9, 17], "x": null}}')
+    assert load(tmp_path / "a.json").text == "shop.name: Ali\nshop.open[0]: 9\nshop.open[1]: 17"
