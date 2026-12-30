@@ -45,3 +45,23 @@ class Index:
         if data.get("version") != 1:
             raise ValueError("This index was made by another version. Build it again.")
         return cls([Chunk(*c) for c in data["chunks"]], embed)
+
+
+class Library:
+    """Remembers a mark of every file, so that an update only touches what is new, changed or gone."""
+
+    def __init__(self, cut=by_heading, embed=None):
+        self.cut, self.embed, self.marks, self.parts, self.index = cut, embed, {}, {}, Index([])
+
+    def update(self, docs):
+        now = {d.name: hashlib.sha256(d.text.encode()).hexdigest() for d in docs}
+        new = [d for d in docs if self.marks.get(d.name) != now[d.name]]
+        gone = [n for n in self.marks if n not in now]
+        for d in new:
+            self.parts[d.name] = self.cut(d)
+        for n in gone:
+            del self.parts[n]
+        self.marks = now
+        if new or gone:
+            self.index = Index([c for n in sorted(self.parts) for c in self.parts[n]], self.embed)
+        return {"changed": [d.name for d in new], "gone": gone, "same": len(docs) - len(new)}

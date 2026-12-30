@@ -35,3 +35,13 @@ def test_another_version(tmp_path):
     (tmp_path / "x.json").write_text('{"version": 9}')
     with pytest.raises(ValueError, match="again"):
         Index.open(tmp_path / "x.json")
+
+
+def test_only_changes_are_read():
+    from ragpipe.index import Library
+    lib = Library()
+    assert lib.update(DOCS)["changed"] == ["library.md", "sports.md"]
+    before = lib.index
+    assert lib.update(DOCS) == {"changed": [], "gone": [], "same": 2} and lib.index is before
+    assert lib.update([Document("sports.md", "The gym is closed.")]) == {"changed": ["sports.md"], "gone": ["library.md"], "same": 0}
+    assert lib.index.search("library") == []
