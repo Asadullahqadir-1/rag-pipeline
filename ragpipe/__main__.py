@@ -4,6 +4,7 @@ import sys
 
 from .answer import LocalModel
 from .embed import Ollama
+from .evaluate import report
 from .pipeline import Pipeline
 
 
@@ -17,13 +18,23 @@ def show(a):
 
 def main(args=None):
     p = argparse.ArgumentParser(prog="ragpipe")
-    p.add_argument("what", choices=["ask", "chat"])
+    p.add_argument("what", choices=["ask", "chat", "measure"])
     p.add_argument("folder")
     p.add_argument("question", nargs="*")
     p.add_argument("--model", help="a local Ollama model, for example qwen2.5:3b")
     p.add_argument("--embed", help="a local embedding model, for example nomic-embed-text")
     o = p.parse_args(args)
-    pipe = Pipeline(LocalModel(o.model) if o.model else None, Ollama(o.embed) if o.embed else None)
+    model, embed = LocalModel(o.model) if o.model else None, Ollama(o.embed) if o.embed else None
+    if o.what == "measure":
+        rows, a = report(o.folder, " ".join(o.question), model, embed)
+        print(f"{'search':10}{'recall@1':>10}{'recall@3':>10}{'mrr':>8}")
+        for r in rows:
+            print(f"{r['how']:10}{r['recall@1']:>10.2f}{r['recall@3']:>10.2f}{r['mrr']:>8.2f}")
+        print("answers:", ", ".join(f"{k} {v}" for k, v in a.items() if k != "misses"))
+        for kind, q, text in a["misses"]:
+            print(f"  {kind}: {q}\n     {text}")
+        return 0
+    pipe = Pipeline(model, embed)
     got = pipe.add_folder(o.folder)
     for name, why in got["bad"]:
         print(f"could not read {name}: {why}", file=sys.stderr)

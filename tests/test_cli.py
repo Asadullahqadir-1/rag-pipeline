@@ -12,3 +12,9 @@ def test_chat(capsys, monkeypatch):
     monkeypatch.setattr("builtins.input", lambda _: next(lines))
     main(["chat", "examples/handbook"])
     assert "9,000" in capsys.readouterr().out
+
+
+def test_measure(capsys):
+    main(["measure", "examples/handbook", "examples/questions.json"])
+    out = capsys.readouterr().out
+    assert "recall@3" in out and "answers: right" in out
