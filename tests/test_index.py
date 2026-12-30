@@ -22,3 +22,16 @@ def test_empty_index():
 
 def test_one_way_of_searching():
     assert Index.of(DOCS).search("gym", how="keyword")[0][0].source == "sports.md"
+
+
+def test_save_and_open(tmp_path):
+    a = Index.of(DOCS)
+    a.save(tmp_path / "x.json")
+    b = Index.open(tmp_path / "x.json")
+    assert [c.id for c, _ in a.search("late book")] == [c.id for c, _ in b.search("late book")]
+
+
+def test_another_version(tmp_path):
+    (tmp_path / "x.json").write_text('{"version": 9}')
+    with pytest.raises(ValueError, match="again"):
+        Index.open(tmp_path / "x.json")

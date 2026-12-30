@@ -34,3 +34,14 @@ class Index:
             found = fuse([w.search(question, wide) for w in ways.values()], [1, 1, .5])[:wide]
             found = variety(rerank(question, found, self.texts), self.texts, k, .85)
         return [(self.chunks[i], s) for i, s in found]
+
+    def save(self, path):
+        body = [[c.text, c.source, c.start, c.end, c.heading] for c in self.chunks]
+        Path(path).write_text(json.dumps({"version": 1, "chunks": body}, ensure_ascii=False), encoding="utf-8")
+
+    @classmethod
+    def open(cls, path, embed=None):
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        if data.get("version") != 1:
+            raise ValueError("This index was made by another version. Build it again.")
+        return cls([Chunk(*c) for c in data["chunks"]], embed)
