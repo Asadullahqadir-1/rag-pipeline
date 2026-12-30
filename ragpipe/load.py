@@ -71,3 +71,14 @@ def read_html(raw):
     page.feed(decode(raw))
     lines = [x.strip() for x in "".join(page.out).split("\n")]
     return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
+
+
+@reader(".csv")
+def read_csv(raw):
+    text = decode(raw)
+    try:
+        how = csv.Sniffer().sniff(text[:2000], ",;\t|")
+    except csv.Error:
+        how = csv.excel
+    rows = list(csv.DictReader(io.StringIO(text), dialect=how))
+    return "\n".join("; ".join(f"{k}: {v}" for k, v in row.items() if k and v) for row in rows)
