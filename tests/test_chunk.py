@@ -23,3 +23,14 @@ def test_whole_sentences():
 
 def test_a_very_long_sentence_stays_whole():
     assert len(chunk.by_sentence(Document("a", "word " * 300), 100, 0)) == 1
+
+
+def test_headings():
+    doc = Document("a.md", "Hello.\n# Fees\nPay 500.\n## Late\nPay 50 more.\n# Books\nTwo weeks.")
+    assert [(c.heading, c.text) for c in chunk.by_heading(doc)] == [
+        ("", "Hello."), ("Fees", "Pay 500."), ("Fees > Late", "Pay 50 more."), ("Books", "Two weeks.")]
+
+
+def test_a_comment_in_code_is_no_heading():
+    doc = Document("a.md", "# Run\n```\n# not a heading\nls\n```\nDone.")
+    assert {c.heading for c in chunk.by_heading(doc)} == {"Run"}
