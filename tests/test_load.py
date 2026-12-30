@@ -17,3 +17,8 @@ def test_unknown_files_are_refused(tmp_path):
     (tmp_path / "a.exe").write_bytes(b"")
     with pytest.raises(ValueError, match=".exe"):
         load(tmp_path / "a.exe")
+
+
+def test_web_page(tmp_path):
+    (tmp_path / "a.html").write_text("<nav>Home</nav><h2>Fees</h2><p>The fee is <b>500</b>.</p><script>x=1</script>")
+    assert load(tmp_path / "a.html").text == "## Fees\n\nThe fee is 500."

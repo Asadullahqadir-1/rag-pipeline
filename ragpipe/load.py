@@ -37,3 +37,37 @@ def load(path):
     if path.suffix.lower() not in READERS:
         raise ValueError(f"I cannot read {path.suffix or 'files without an ending'}. I know: {', '.join(sorted(READERS))}")
     return Document(path.name, READERS[path.suffix.lower()](path.read_bytes()))
+
+
+class Page(HTMLParser):
+    SKIP, BLOCK = {"script", "style", "nav", "footer", "aside", "noscript", "svg"}, {"p", "div", "li", "br", "tr", "section", "article", "table", "ul", "ol"}
+
+    def __init__(self):
+        super().__init__()
+        self.out, self.quiet = [], 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag in self.SKIP:
+            self.quiet += 1
+        elif re.fullmatch("h[1-6]", tag):
+            self.out.append("\n\n" + "#" * int(tag[1]) + " ")
+        elif tag in self.BLOCK:
+            self.out.append("\n")
+
+    def handle_endtag(self, tag):
+        if tag in self.SKIP:
+            self.quiet = max(0, self.quiet - 1)
+        elif re.fullmatch("h[1-6]", tag) or tag == "p":
+            self.out.append("\n\n")
+
+    def handle_data(self, data):
+        if not self.quiet:
+            self.out.append(re.sub(r"\s+", " ", data))
+
+
+@reader(".html", ".htm")
+def read_html(raw):
+    page = Page()
+    page.feed(decode(raw))
+    lines = [x.strip() for x in "".join(page.out).split("\n")]
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
